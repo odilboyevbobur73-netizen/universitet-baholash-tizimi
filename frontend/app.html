@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Universitet Baholash Tizimi</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --sidebar-width: 270px;
+      --primary: #1a237e;
+      --primary-light: #1565c0;
+      --accent: #00b4d8;
+      --bg: #f0f4f8;
+      --card-shadow: 0 4px 20px rgba(26,35,126,0.08);
+      --card-shadow-hover: 0 12px 32px rgba(26,35,126,0.16);
+    }
+
+    * { box-sizing: border-box; }
+    body { font-family: 'Inter', 'Segoe UI', sans-serif; background: var(--bg); color: #1e293b; }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #c5cae9; border-radius: 99px; }
+
+    /* ── Sidebar ── */
+    #sidebar {
+      position: fixed; top: 0; left: 0;
+      width: var(--sidebar-width); height: 100vh;
+      background: linear-gradient(160deg, #0d1b6e 0%, #1565c0 100%);
+      overflow-y: auto; z-index: 1000;
+      transition: transform 0.3s cubic-bezier(.4,0,.2,1);
+      box-shadow: 4px 0 24px rgba(13,27,110,0.18);
+    }
+    .sidebar-brand {
+      padding: 26px 20px 22px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      background: rgba(0,0,0,0.1);
+    }
+    .brand-icon {
+      width: 46px; height: 46px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.3), rgba(255,255,255,0.1));
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      backdrop-filter: blur(4px);
+    }
+    .nav-section-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 2px;
+      color: rgba(255,255,255,0.4); padding: 18px 22px 8px;
+      text-transform: uppercase;
+    }
+    .nav-link {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 22px; color: rgba(255,255,255,0.75);
+      text-decoration: none; font-size: 13.5px; font-weight: 500;
+      transition: all 0.25s; margin: 2px 10px; border-radius: 12px;
+      position: relative;
+    }
+    .nav-link:hover { background: rgba(255,255,255,0.12); color: white; transform: translateX(3px); }
+    .nav-link.active {
+      background: rgba(255,255,255,0.18);
+      color: white; font-weight: 600;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+    }
+    .nav-link.active::before {
+      content: ''; position: absolute; left: -10px; top: 50%;
+      transform: translateY(-50%);
+      width: 4px; height: 24px; border-radius: 0 4px 4px 0;
+      background: white;
+    }
+    .nav-link i { font-size: 18px; width: 22px; }
+    .sidebar-footer {
+      position: absolute; bottom: 0; width: 100%; padding: 16px 20px;
+      background: rgba(0,0,0,0.15); border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    /* ── Topbar ── */
+    #topbar {
+      position: fixed; top: 0;
+      left: var(--sidebar-width); right: 0; height: 64px;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 2px 16px rgba(26,35,126,0.07);
+      display: flex; align-items: center; padding: 0 28px; z-index: 999;
+      border-bottom: 1px solid rgba(26,35,126,0.06);
+    }
+
+    /* ── Main ── */
+    #main-content {
+      margin-left: var(--sidebar-width); margin-top: 64px;
+      padding: 32px; min-height: calc(100vh - 64px);
+    }
+
+    /* ── Section animation ── */
+    .section { display: none; }
+    .section.active {
+      display: block;
+      animation: fadeSlideIn 0.35s cubic-bezier(.4,0,.2,1);
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Page header ── */
+    .page-header { margin-bottom: 28px; }
+    .page-header h2 { font-weight: 800; color: var(--primary); margin: 0; letter-spacing: -0.5px; }
+    .page-header p { color: #64748b; margin: 4px 0 0; }
+
+    /* ── Stat cards ── */
+    .stat-card {
+      border-radius: 20px; border: none;
+      box-shadow: var(--card-shadow);
+      transition: transform 0.25s, box-shadow 0.25s;
+      overflow: hidden; position: relative;
+    }
+    .stat-card[onclick] { cursor: pointer; }
+    .stat-card[onclick]:hover { transform: translateY(-6px); box-shadow: var(--card-shadow-hover); }
+    .stat-card-students  { background: linear-gradient(135deg, #e8f4fd, #dbeafe); }
+    .stat-card-teachers  { background: linear-gradient(135deg, #e8fdf0, #dcfce7); }
+    .stat-card-subjects  { background: linear-gradient(135deg, #fef9ec, #fef3c7); }
+    .stat-card-grades    { background: linear-gradient(135deg, #fdeef3, #fce7f3); }
+    .stat-card-icon {
+      width: 56px; height: 56px; border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+    }
+    .stat-card .stat-number { font-size: 2.4rem; font-weight: 800; line-height: 1; }
+    .stat-card .stat-arrow {
+      font-size: 12px; font-weight: 600; opacity: 0.7; margin-top: 4px;
+    }
+    .stat-deco {
+      position: absolute; right: -16px; top: -16px;
+      width: 90px; height: 90px; border-radius: 50%;
+      opacity: 0.08;
+    }
+
+    /* ── Student cards ── */
+    .student-card {
+      border-radius: 20px; border: none;
+      box-shadow: var(--card-shadow);
+      transition: transform 0.25s, box-shadow 0.25s;
+      cursor: pointer; overflow: hidden;
+      background: white;
+    }
+    .student-card:hover { transform: translateY(-6px); box-shadow: var(--card-shadow-hover); }
+    .student-card-top {
+      height: 60px;
+      background: linear-gradient(135deg, #1a237e, #1565c0);
+    }
+    .student-avatar-wrap { margin-top: -36px; }
+    .student-avatar {
+      width: 72px; height: 72px; border-radius: 50%;
+      object-fit: cover; border: 4px solid white;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+    .student-avatar-placeholder {
+      width: 72px; height: 72px; border-radius: 50%;
+      background: linear-gradient(135deg, #1a237e, #1565c0);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; color: white; font-weight: 700;
+      border: 4px solid white;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    /* ── Grade pills ── */
+    .grade-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 12px; border-radius: 20px;
+      font-weight: 700; font-size: 12px; letter-spacing: 0.3px;
+    }
+    .grade-a { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+    .grade-b { background: #dbeafe; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .grade-c { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+    .grade-d { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+
+    /* ── Profile hero ── */
+    .profile-hero {
+      background: linear-gradient(135deg, #0d1b6e 0%, #1565c0 60%, #0891b2 100%);
+      border-radius: 24px; color: white; padding: 36px;
+      margin-bottom: 24px; position: relative; overflow: hidden;
+    }
+    .profile-hero::before {
+      content: ''; position: absolute;
+      width: 300px; height: 300px; border-radius: 50%;
+      background: rgba(255,255,255,0.05);
+      top: -100px; right: -60px;
+    }
+    .profile-hero::after {
+      content: ''; position: absolute;
+      width: 180px; height: 180px; border-radius: 50%;
+      background: rgba(255,255,255,0.04);
+      bottom: -60px; left: 40%;
+    }
+    .profile-photo { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 4px solid rgba(255,255,255,0.5); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+    .profile-photo-placeholder { width: 100px; height: 100px; border-radius: 50%; background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; font-size: 40px; border: 4px solid rgba(255,255,255,0.4); box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+    .profile-stat-box { background: rgba(255,255,255,0.12); backdrop-filter: blur(8px); border-radius: 14px; padding: 14px 20px; text-align: center; border: 1px solid rgba(255,255,255,0.15); }
+
+    /* ── Table card ── */
+    .table-card {
+      background: white; border-radius: 20px;
+      box-shadow: var(--card-shadow); overflow: hidden;
+    }
+    .table-card .table { margin: 0; }
+    .table thead th {
+      background: linear-gradient(135deg, #f8faff, #f0f4ff);
+      font-size: 11px; font-weight: 700; letter-spacing: 0.8px;
+      color: #64748b; text-transform: uppercase;
+      border-bottom: 1px solid #e8edf8; padding: 14px 18px;
+    }
+    .table tbody tr { transition: background 0.15s; }
+    .table tbody tr:hover { background: #f8faff; }
+    .table tbody td { padding: 14px 18px; vertical-align: middle; border-bottom: 1px solid #f1f5f9; }
+    .table tbody tr:last-child td { border-bottom: none; }
+
+    /* ── Role badges ── */
+    .role-badge { padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    .role-admin   { background: #ede9fe; color: #6d28d9; }
+    .role-teacher { background: #dcfce7; color: #15803d; }
+    .role-student { background: #fef3c7; color: #b45309; }
+
+    /* ── Search ── */
+    .search-box {
+      border-radius: 14px; border: 2px solid #e2e8f0;
+      padding: 12px 18px; font-size: 14px; background: white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .search-box:focus {
+      border-color: #1565c0;
+      box-shadow: 0 0 0 4px rgba(21,101,192,0.1);
+      outline: none;
+    }
+
+    /* ── Buttons ── */
+    .btn-primary-custom {
+      background: linear-gradient(135deg, #1a237e, #1565c0);
+      border: none; border-radius: 12px; padding: 10px 22px;
+      font-weight: 600; font-size: 14px;
+      box-shadow: 0 4px 14px rgba(21,101,192,0.35);
+      transition: all 0.2s;
+    }
+    .btn-primary-custom:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(21,101,192,0.45); }
+
+    /* ── Modal ── */
+    .modal-content { border-radius: 20px; border: none; box-shadow: 0 24px 60px rgba(0,0,0,0.15); }
+    .modal-header { background: linear-gradient(135deg, #1a237e, #1565c0); color: white; border-radius: 20px 20px 0 0; padding: 20px 28px; }
+    .modal-header .btn-close { filter: invert(1); }
+    .modal-body { padding: 28px; }
+    .modal-footer { padding: 16px 28px; border-top: 1px solid #f1f5f9; }
+    .form-control, .form-select {
+      border-radius: 10px; border: 2px solid #e2e8f0;
+      padding: 10px 14px; font-size: 14px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: #1565c0; box-shadow: 0 0 0 4px rgba(21,101,192,0.1);
+    }
+    .form-label { font-size: 13px; color: #475569; margin-bottom: 6px; }
+
+    /* ── Info card ── */
+    .info-card {
+      background: white; border-radius: 20px;
+      box-shadow: var(--card-shadow); padding: 24px;
+    }
+    .info-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
+    .info-row:last-child { border-bottom: none; }
+    .info-label { font-size: 12px; color: #94a3b8; font-weight: 500; }
+    .info-value { font-size: 13px; font-weight: 600; color: #1e293b; }
+
+    /* ── Baholash tizimi card ── */
+    .grade-scale-card { background: white; border-radius: 20px; box-shadow: var(--card-shadow); padding: 24px; }
+
+    /* ── Toast ── */
+    .toast { border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); }
+
+    /* ── Stat counter animation ── */
+    @keyframes countUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+    .stat-number { animation: countUp 0.5s ease; }
+
+    /* ── Back button ── */
+    #back-btn { transition: all 0.2s; }
+    #back-btn:hover { transform: translateX(-2px); }
+
+    @media (max-width: 768px) {
+      #sidebar { transform: translateX(-100%); }
+      #sidebar.show { transform: translateX(0); }
+      #main-content { margin-left: 0; padding: 16px; }
+      #topbar { left: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<nav id="sidebar">
+  <div class="sidebar-brand">
+    <div class="d-flex align-items-center gap-3">
+      <div class="brand-icon"><i class="bi bi-building text-white fs-5"></i></div>
+      <div>
+        <div class="text-white fw-bold" style="font-size:15px">Universitet</div>
+        <div class="text-white-50" style="font-size:12px">Baholash Tizimi</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-section-label">Asosiy</div>
+  <a class="nav-link active" href="#" onclick="showSection('dashboard')"><i class="bi bi-grid-1x2"></i> Bosh sahifa</a>
+  <a class="nav-link" href="#" onclick="showSection('students')"><i class="bi bi-mortarboard"></i> Talabalar</a>
+  <a class="nav-link" href="#" onclick="showSection('subjects')"><i class="bi bi-book"></i> Fanlar</a>
+
+  <div class="nav-section-label admin-only d-none">Boshqaruv</div>
+  <a class="nav-link admin-only d-none" href="#" onclick="showSection('users')"><i class="bi bi-person-gear"></i> Foydalanuvchilar</a>
+
+  <div class="sidebar-footer">
+    <div class="d-flex align-items-center gap-2">
+      <div class="rounded-circle d-flex align-items-center justify-content-center"
+        style="width:36px;height:36px;background:rgba(255,255,255,0.15);color:white;font-weight:700;font-size:14px;flex-shrink:0"
+        id="sidebar-avatar"></div>
+      <div style="overflow:hidden">
+        <div class="text-white fw-semibold text-truncate" id="sidebar-name" style="font-size:13px"></div>
+        <div class="text-white-50" id="sidebar-role" style="font-size:11px"></div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Topbar -->
+<div id="topbar">
+  <button class="btn btn-sm me-2 d-md-none" onclick="toggleSidebar()"><i class="bi bi-list fs-5"></i></button>
+  <button class="btn btn-sm btn-outline-secondary rounded-pill me-3 d-flex align-items-center gap-1"
+    id="back-btn" onclick="goBack()" style="display:none!important">
+    <i class="bi bi-arrow-left"></i><span class="d-none d-sm-inline">Orqaga</span>
+  </button>
+  <div class="flex-grow-1">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-0" id="breadcrumb-list">
+        <li class="breadcrumb-item text-muted small"><a href="#" onclick="showSection('dashboard');return false" style="color:inherit;text-decoration:none">Bosh sahifa</a></li>
+      </ol>
+    </nav>
+  </div>
+  <div class="d-flex align-items-center gap-3">
+    <div class="d-flex align-items-center gap-2">
+      <div class="rounded-circle d-flex align-items-center justify-content-center"
+        style="width:36px;height:36px;background:#e8eaf6;color:#3949ab;font-weight:700;font-size:14px"
+        id="topbar-avatar"></div>
+      <div class="d-none d-md-block">
+        <div style="font-size:13px;font-weight:600" id="topbar-name"></div>
+        <div class="text-muted" style="font-size:11px" id="topbar-role"></div>
+      </div>
+    </div>
+    <button class="btn btn-outline-danger btn-sm rounded-pill" onclick="logout()">
+      <i class="bi bi-box-arrow-right me-1"></i>Chiqish
+    </button>
+  </div>
+</div>
+
+<!-- Main content -->
+<main id="main-content">
+
+  <!-- Dashboard -->
+  <div id="section-dashboard" class="section active">
+    <div class="page-header">
+      <h2><i class="bi bi-grid-1x2 me-2"></i>Bosh sahifa</h2>
+      <p class="text-muted mb-0">Umumiy statistika</p>
+    </div>
+    <div class="row g-4 mb-4">
+      <div class="col-sm-6 col-lg-3">
+        <div class="stat-card stat-card-students" onclick="showSection('students')">
+          <div class="p-4 position-relative">
+            <div class="stat-deco" style="background:#1565c0"></div>
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div class="stat-card-icon" style="background:rgba(21,101,192,0.12)"><i class="bi bi-mortarboard-fill" style="color:#1565c0"></i></div>
+              <i class="bi bi-arrow-right-circle" style="color:#1565c0;opacity:0.4;font-size:20px"></i>
+            </div>
+            <div class="stat-number" id="stat-students" style="color:#1565c0">0</div>
+            <div style="font-size:13px;color:#475569;font-weight:500;margin-top:4px">Talabalar</div>
+            <div style="font-size:11px;color:#1565c0;font-weight:600;margin-top:6px">Ko'rish &rarr;</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="stat-card stat-card-teachers admin-only d-none" onclick="showSection('users')">
+          <div class="p-4 position-relative">
+            <div class="stat-deco" style="background:#15803d"></div>
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div class="stat-card-icon" style="background:rgba(21,128,61,0.12)"><i class="bi bi-person-workspace" style="color:#15803d"></i></div>
+              <i class="bi bi-arrow-right-circle" style="color:#15803d;opacity:0.4;font-size:20px"></i>
+            </div>
+            <div class="stat-number" id="stat-teachers" style="color:#15803d">0</div>
+            <div style="font-size:13px;color:#475569;font-weight:500;margin-top:4px">O'qituvchilar</div>
+            <div style="font-size:11px;color:#15803d;font-weight:600;margin-top:6px">Ko'rish &rarr;</div>
+          </div>
+        </div>
+        <div class="stat-card stat-card-teachers d-none" id="teacher-stat-noclick">
+          <div class="p-4">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div class="stat-card-icon" style="background:rgba(21,128,61,0.12)"><i class="bi bi-person-workspace" style="color:#15803d"></i></div>
+            </div>
+            <div class="stat-number" id="stat-teachers2" style="color:#15803d">0</div>
+            <div style="font-size:13px;color:#475569;font-weight:500;margin-top:4px">O'qituvchilar</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="stat-card stat-card-subjects" onclick="showSection('subjects')">
+          <div class="p-4 position-relative">
+            <div class="stat-deco" style="background:#b45309"></div>
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div class="stat-card-icon" style="background:rgba(180,83,9,0.12)"><i class="bi bi-book-fill" style="color:#b45309"></i></div>
+              <i class="bi bi-arrow-right-circle" style="color:#b45309;opacity:0.4;font-size:20px"></i>
+            </div>
+            <div class="stat-number" id="stat-subjects" style="color:#b45309">0</div>
+            <div style="font-size:13px;color:#475569;font-weight:500;margin-top:4px">Fanlar</div>
+            <div style="font-size:11px;color:#b45309;font-weight:600;margin-top:6px">Ko'rish &rarr;</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="stat-card stat-card-grades admin-teacher-only d-none"
+          onclick="document.getElementById('recent-grades-tbody').scrollIntoView({behavior:'smooth'})">
+          <div class="p-4 position-relative">
+            <div class="stat-deco" style="background:#b91c1c"></div>
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div class="stat-card-icon" style="background:rgba(185,28,28,0.12)"><i class="bi bi-clipboard2-check-fill" style="color:#b91c1c"></i></div>
+              <i class="bi bi-arrow-down-circle" style="color:#b91c1c;opacity:0.4;font-size:20px"></i>
+            </div>
+            <div class="stat-number" id="stat-grades" style="color:#b91c1c">0</div>
+            <div style="font-size:13px;color:#475569;font-weight:500;margin-top:4px">Baholar</div>
+            <div style="font-size:11px;color:#b91c1c;font-weight:600;margin-top:6px">Pastga &darr;</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grade scale info -->
+    <div class="row g-3 mb-4">
+      <div class="col-12">
+        <div class="grade-scale-card">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <div style="width:32px;height:32px;border-radius:8px;background:#e8eaf6;display:flex;align-items:center;justify-content:center">
+              <i class="bi bi-info-circle-fill" style="color:#3949ab;font-size:14px"></i>
+            </div>
+            <h6 class="fw-bold mb-0" style="color:#1a237e">Baholash tizimi (100 ball)</h6>
+          </div>
+          <div class="d-flex gap-2 flex-wrap">
+            <span class="grade-pill grade-a" style="padding:8px 16px;font-size:13px"><i class="bi bi-star-fill me-1"></i>A'lo &nbsp; 86–100</span>
+            <span class="grade-pill grade-b" style="padding:8px 16px;font-size:13px"><i class="bi bi-hand-thumbs-up-fill me-1"></i>Yaxshi &nbsp; 71–85</span>
+            <span class="grade-pill grade-c" style="padding:8px 16px;font-size:13px"><i class="bi bi-check-circle me-1"></i>Qoniqarli &nbsp; 55–70</span>
+            <span class="grade-pill grade-d" style="padding:8px 16px;font-size:13px"><i class="bi bi-x-circle me-1"></i>Qoniqarsiz &nbsp; 0–54</span>
+          </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-card admin-teacher-only d-none">
+      <div class="p-4 border-bottom d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 fw-bold">So'nggi baholar</h5>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead><tr><th>Talaba</th><th>Fan</th><th>Ball</th><th>Baho</th><th>O'qituvchi</th><th>Sana</th></tr></thead>
+          <tbody id="recent-grades-tbody">
+            <tr><td colspan="6" class="text-center text-muted py-4">Yuklanmoqda...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Talabalar ro'yxati -->
+  <div id="section-students" class="section">
+    <div class="page-header">
+      <h2><i class="bi bi-mortarboard me-2"></i>Talabalar</h2>
+      <p class="text-muted mb-0">Barcha talabalar ro'yxati</p>
+    </div>
+    <div class="mb-4">
+      <input type="text" class="form-control search-box" id="student-search"
+        placeholder="Ism, guruh yoki fakultet bo'yicha qidirish..." oninput="filterStudents()" />
+    </div>
+    <div class="row g-4" id="students-grid">
+      <div class="col-12 text-center py-5">
+        <div class="spinner-border text-primary"></div><p class="mt-2 text-muted">Yuklanmoqda...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Talaba profili -->
+  <div id="section-student-profile" class="section">
+    <div id="student-profile-content"></div>
+  </div>
+
+  <!-- Fanlar -->
+  <div id="section-subjects" class="section">
+    <div class="page-header d-flex justify-content-between align-items-center">
+      <div><h2><i class="bi bi-book me-2"></i>Fanlar</h2><p class="text-muted mb-0">Barcha fanlar</p></div>
+      <button class="btn btn-primary-custom text-white admin-only d-none" onclick="openSubjectModal()">
+        <i class="bi bi-plus-lg me-1"></i>Fan qo'shish
+      </button>
+    </div>
+    <div class="table-card">
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead><tr><th>#</th><th>Fan nomi</th><th>Tavsif</th><th>O'qituvchi</th><th class="admin-only d-none">Amallar</th></tr></thead>
+          <tbody id="subjects-tbody"><tr><td colspan="5" class="text-center text-muted py-4">Yuklanmoqda...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Foydalanuvchilar -->
+  <div id="section-users" class="section">
+    <div class="page-header d-flex justify-content-between align-items-center">
+      <div><h2><i class="bi bi-person-gear me-2"></i>Foydalanuvchilar</h2><p class="text-muted mb-0">Barcha foydalanuvchilar</p></div>
+      <button class="btn btn-primary-custom text-white" onclick="openUserModal()">
+        <i class="bi bi-plus-lg me-1"></i>Foydalanuvchi qo'shish
+      </button>
+    </div>
+    <div class="table-card">
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead><tr><th>#</th><th>Ism</th><th>Username</th><th>Rol</th><th>Email</th><th>Amallar</th></tr></thead>
+          <tbody id="users-tbody"><tr><td colspan="6" class="text-center text-muted py-4">Yuklanmoqda...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- Baho qo'yish modal -->
+<div class="modal fade" id="gradeModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-clipboard2-plus me-2"></i>Baho qo'yish</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4">
+        <input type="hidden" id="grade-student-id" />
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Fan *</label>
+          <select class="form-select" id="grade-subject-id"></select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Ball (0–100) *</label>
+          <input type="number" class="form-control" id="grade-value" min="0" max="100" placeholder="Masalan: 85" />
+          <div class="mt-2" id="grade-preview-label"></div>
+        </div>
+        <div class="mb-2">
+          <label class="form-label fw-semibold">Izoh (ixtiyoriy)</label>
+          <textarea class="form-control" id="grade-comment" rows="2" placeholder="Izoh..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Bekor qilish</button>
+        <button class="btn btn-primary-custom text-white" onclick="submitGrade()"><i class="bi bi-check2 me-1"></i>Saqlash</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Fan modal -->
+<div class="modal fade" id="subjectModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header">
+        <h5 class="modal-title" id="subject-modal-title"><i class="bi bi-book me-2"></i>Fan</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4">
+        <input type="hidden" id="subject-edit-id" />
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Fan nomi *</label>
+          <input type="text" class="form-control" id="subject-name" placeholder="Masalan: Matematika" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Tavsif</label>
+          <textarea class="form-control" id="subject-desc" rows="2" placeholder="Qisqacha tavsif..."></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">O'qituvchi</label>
+          <select class="form-select" id="subject-teacher"><option value="">— Tanlang —</option></select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Bekor qilish</button>
+        <button class="btn btn-primary-custom text-white" onclick="saveSubject()"><i class="bi bi-check2 me-1"></i>Saqlash</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Foydalanuvchi modal -->
+<div class="modal fade" id="userModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header">
+        <h5 class="modal-title" id="user-modal-title"><i class="bi bi-person-plus me-2"></i>Foydalanuvchi</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4">
+        <input type="hidden" id="user-edit-id" />
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label fw-semibold">To'liq ism *</label>
+            <input type="text" class="form-control" id="user-fullname" placeholder="Ism Familya" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Username *</label>
+            <input type="text" class="form-control" id="user-username" placeholder="username123" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Parol *</label>
+            <input type="password" class="form-control" id="user-password" placeholder="••••••" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Rol *</label>
+            <select class="form-select" id="user-role">
+              <option value="student">Talaba</option>
+              <option value="teacher">O'qituvchi</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Email</label>
+            <input type="email" class="form-control" id="user-email" placeholder="email@univ.uz" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Bekor qilish</button>
+        <button class="btn btn-primary-custom text-white" onclick="saveUser()"><i class="bi bi-check2 me-1"></i>Saqlash</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Talaba tahrirlash modal -->
+<div class="modal fade" id="studentEditModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-pencil-square me-2"></i>Talaba ma'lumotlarini tahrirlash</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4">
+        <input type="hidden" id="edit-student-id" />
+        <div class="row g-3">
+          <div class="col-12 text-center mb-2">
+            <img id="edit-photo-preview" src="" alt="" class="d-none" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid #e3f2fd" />
+            <div id="edit-photo-placeholder" style="width:80px;height:80px;border-radius:50%;background:#e3f2fd;display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:36px;color:#1565c0">
+              <i class="bi bi-person"></i>
+            </div>
+            <div class="mt-2">
+              <label class="btn btn-sm btn-outline-primary rounded-pill">
+                <i class="bi bi-camera me-1"></i>Rasm yuklash
+                <input type="file" id="edit-photo-input" accept="image/*" class="d-none" onchange="previewPhoto(event)" />
+              </label>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Tug'ilgan sana</label>
+            <input type="date" class="form-control" id="edit-birthdate" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Kurs</label>
+            <select class="form-select" id="edit-course">
+              <option value="">— Tanlang —</option>
+              <option value="1">1-kurs</option>
+              <option value="2">2-kurs</option>
+              <option value="3">3-kurs</option>
+              <option value="4">4-kurs</option>
+              <option value="5">5-kurs (magistr)</option>
+              <option value="6">6-kurs (magistr)</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Fakultet</label>
+            <input type="text" class="form-control" id="edit-faculty" placeholder="Masalan: Kompyuter ilmlari" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Yo'nalish</label>
+            <input type="text" class="form-control" id="edit-direction" placeholder="Masalan: Dasturiy muhandislik" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Guruh</label>
+            <input type="text" class="form-control" id="edit-group" placeholder="Masalan: KI-22-01" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Telefon</label>
+            <input type="tel" class="form-control" id="edit-phone" placeholder="+998901234567" />
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">Manzil</label>
+            <input type="text" class="form-control" id="edit-address" placeholder="Shahar, ko'cha" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Bekor qilish</button>
+        <button class="btn btn-primary-custom text-white" onclick="saveStudentEdit()"><i class="bi bi-check2 me-1"></i>Saqlash</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index:9999">
+  <div id="toast" class="toast align-items-center text-white border-0" role="alert">
+    <div class="d-flex">
+      <div class="toast-body" id="toast-msg"></div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const API = 'http://localhost:8000';
+let token = localStorage.getItem('token');
+let role  = localStorage.getItem('role');
+let userId = parseInt(localStorage.getItem('user_id'));
+let fullName = localStorage.getItem('full_name');
+let allStudents = [];
+let navHistory = [];  // navigation stack
+
+if (!token) window.location.href = 'index.html';
+
+const initials = (fullName || 'U').charAt(0).toUpperCase();
+document.getElementById('sidebar-name').textContent   = fullName || '';
+document.getElementById('sidebar-role').textContent   = roleLabel(role);
+document.getElementById('sidebar-avatar').textContent = initials;
+document.getElementById('topbar-name').textContent    = fullName || '';
+document.getElementById('topbar-role').textContent    = roleLabel(role);
+document.getElementById('topbar-avatar').textContent  = initials;
+
+if (role === 'admin') document.querySelectorAll('.admin-only').forEach(el => el.classList.remove('d-none'));
+if (role === 'admin' || role === 'teacher') document.querySelectorAll('.admin-teacher-only').forEach(el => el.classList.remove('d-none'));
+
+function roleLabel(r) {
+  return r === 'admin' ? 'Admin' : r === 'teacher' ? "O'qituvchi" : 'Talaba';
+}
+
+function gradeInfo(score) {
+  if (score >= 86) return { label: "A'lo", cls: 'grade-a' };
+  if (score >= 71) return { label: 'Yaxshi', cls: 'grade-b' };
+  if (score >= 55) return { label: 'Qoniqarli', cls: 'grade-c' };
+  return { label: 'Qoniqarsiz', cls: 'grade-d' };
+}
+
+function gradePill(score) {
+  const g = gradeInfo(score);
+  return `<span class="grade-pill ${g.cls}">${score} — ${g.label}</span>`;
+}
+
+async function api(method, path, body = null) {
+  const opts = { method, headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' } };
+  if (body && !(body instanceof FormData)) opts.body = JSON.stringify(body);
+  if (body instanceof FormData) { opts.headers = { 'Authorization': `Bearer ${token}` }; opts.body = body; }
+  const res = await fetch(API + path, opts);
+  if (res.status === 401) { logout(); return; }
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.detail || 'Xato yuz berdi');
+  return data;
+}
+
+function showToast(msg, success = true) {
+  const el = document.getElementById('toast');
+  el.className = `toast align-items-center text-white border-0 ${success ? 'bg-success' : 'bg-danger'}`;
+  document.getElementById('toast-msg').textContent = msg;
+  new bootstrap.Toast(el, { delay: 3000 }).show();
+}
+
+function toggleSidebar() { document.getElementById('sidebar').classList.toggle('show'); }
+function logout() { localStorage.clear(); window.location.href = 'index.html'; }
+
+const sectionLabels = {
+  dashboard: 'Bosh sahifa', students: 'Talabalar',
+  subjects: 'Fanlar', users: 'Foydalanuvchilar', 'student-profile': 'Talaba profili'
+};
+
+function showSection(name, pushHistory = true) {
+  const current = document.querySelector('.section.active');
+  const currentId = current ? current.id.replace('section-', '') : null;
+
+  if (pushHistory && currentId && currentId !== name) {
+    navHistory.push(currentId);
+  }
+
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  document.getElementById('section-' + name).classList.add('active');
+
+  document.querySelectorAll('.nav-link').forEach(l => {
+    if (l.getAttribute('onclick') && l.getAttribute('onclick').includes(`'${name}'`)) l.classList.add('active');
+  });
+
+  updateBreadcrumb(name);
+  updateBackBtn();
+
+  if (name === 'dashboard') loadDashboard();
+  if (name === 'students')  loadStudents();
+  if (name === 'subjects')  loadSubjects();
+  if (name === 'users')     loadUsers();
+}
+
+function goBack() {
+  if (navHistory.length === 0) return;
+  const prev = navHistory.pop();
+  showSection(prev, false);
+}
+
+function updateBackBtn() {
+  const btn = document.getElementById('back-btn');
+  if (navHistory.length > 0) {
+    btn.style.display = 'flex';
+  } else {
+    btn.style.display = 'none';
+  }
+}
+
+function updateBreadcrumb(name) {
+  const list = document.getElementById('breadcrumb-list');
+  let html = '';
+
+  // Build breadcrumb from history + current
+  const allSteps = [...navHistory, name];
+  allSteps.forEach((step, i) => {
+    const label = sectionLabels[step] || step;
+    const isLast = i === allSteps.length - 1;
+    if (isLast) {
+      html += `<li class="breadcrumb-item active small fw-semibold">${label}</li>`;
+    } else {
+      html += `<li class="breadcrumb-item small"><a href="#" onclick="jumpTo('${step}',${i});return false" style="color:#6c757d;text-decoration:none">${label}</a></li>`;
+    }
+  });
+
+  list.innerHTML = html;
+}
+
+function jumpTo(name, historyIndex) {
+  // Pop history back to that index
+  navHistory = navHistory.slice(0, historyIndex);
+  showSection(name, false);
+}
+
+// ---- DASHBOARD ----
+async function loadDashboard() {
+  try {
+    const [students, subjects] = await Promise.all([api('GET', '/students/'), api('GET', '/subjects/')]);
+    const users = role === 'admin' ? await api('GET', '/users/') : [];
+    const teacherCount = (users || []).filter(u => u.role === 'teacher').length;
+    document.getElementById('stat-students').textContent = students.length;
+    document.getElementById('stat-teachers').textContent = teacherCount;
+    if (document.getElementById('stat-teachers2')) document.getElementById('stat-teachers2').textContent = teacherCount;
+    document.getElementById('stat-subjects').textContent = subjects.length;
+
+    if (role !== 'student') {
+      const grades = await api('GET', '/grades/all');
+      document.getElementById('stat-grades').textContent = grades.length;
+      const tbody = document.getElementById('recent-grades-tbody');
+      const recent = grades.slice(-10).reverse();
+      if (!recent.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">Hali baho yo\'q</td></tr>';
+      } else {
+        tbody.innerHTML = recent.map(g => `
+          <tr>
+            <td>${g.student?.full_name || '—'}</td>
+            <td>${g.subject?.name || '—'}</td>
+            <td><strong>${g.grade}</strong></td>
+            <td>${gradePill(g.grade)}</td>
+            <td class="text-muted small">${g.teacher?.full_name || '—'}</td>
+            <td class="text-muted small">${g.date ? g.date.substring(0,10) : '—'}</td>
+          </tr>`).join('');
+      }
+    }
+  } catch(e) { showToast(e.message, false); }
+}
+
+// ---- TALABALAR ----
+async function loadStudents() {
+  const grid = document.getElementById('students-grid');
+  grid.innerHTML = '<div class="col-12 text-center py-5"><div class="spinner-border text-primary"></div></div>';
+  try {
+    allStudents = await api('GET', '/students/');
+    renderStudentGrid(allStudents);
+  } catch(e) {
+    grid.innerHTML = `<div class="col-12 text-center text-danger py-4">${e.message}</div>`;
+  }
+}
+
+function renderStudentGrid(students) {
+  const grid = document.getElementById('students-grid');
+  if (!students.length) {
+    grid.innerHTML = '<div class="col-12 text-center text-muted py-5"><i class="bi bi-mortarboard fs-1 d-block mb-2"></i>Talabalar yo\'q</div>';
+    return;
+  }
+  grid.innerHTML = students.map(s => `
+    <div class="col-sm-6 col-md-4 col-lg-3">
+      <div class="student-card" onclick="openStudentProfile(${s.id})">
+        <div class="student-card-top"></div>
+        <div class="px-3 pb-3 text-center">
+          <div class="student-avatar-wrap d-flex justify-content-center mb-2">
+            ${s.photo
+              ? `<img src="${API}/uploads/photos/${s.photo}" class="student-avatar" alt="${s.user.full_name}" />`
+              : `<div class="student-avatar-placeholder">${s.user.full_name.charAt(0).toUpperCase()}</div>`
+            }
+          </div>
+          <h6 class="fw-bold mb-1" style="font-size:14px;color:#1e293b">${s.user.full_name}</h6>
+          <div class="text-muted mb-2" style="font-size:12px">${s.faculty || 'Fakultet belgilanmagan'}</div>
+          <div class="d-flex justify-content-center gap-1 flex-wrap">
+            ${s.group_name ? `<span class="grade-pill grade-b" style="font-size:11px">${s.group_name}</span>` : ''}
+            ${s.course ? `<span class="grade-pill grade-a" style="font-size:11px">${s.course}-kurs</span>` : ''}
+          </div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function filterStudents() {
+  const q = document.getElementById('student-search').value.toLowerCase();
+  renderStudentGrid(allStudents.filter(s =>
+    s.user.full_name.toLowerCase().includes(q) ||
+    (s.group_name || '').toLowerCase().includes(q) ||
+    (s.faculty || '').toLowerCase().includes(q) ||
+    (s.direction || '').toLowerCase().includes(q)
+  ));
+}
+
+// ---- TALABA PROFILI ----
+async function openStudentProfile(studentId) {
+  showSection('student-profile', true);
+  const content = document.getElementById('student-profile-content');
+  content.innerHTML = '<div class="text-center py-5"><div class="spinner-border text-primary"></div></div>';
+  try {
+    const [s, grades] = await Promise.all([
+      api('GET', `/students/${studentId}`),
+      api('GET', `/students/${studentId}/grades`),
+    ]);
+    const avg = grades.length ? (grades.reduce((a, g) => a + g.grade, 0) / grades.length).toFixed(1) : '—';
+    const canEdit  = role === 'admin';
+    const canGrade = role === 'admin' || role === 'teacher';
+
+    content.innerHTML = `
+      <div class="profile-hero">
+        <div class="d-flex align-items-center gap-4 flex-wrap">
+          ${s.photo
+            ? `<img src="${API}/uploads/photos/${s.photo}" class="profile-photo" alt="${s.user.full_name}" />`
+            : `<div class="profile-photo-placeholder"><i class="bi bi-person"></i></div>`}
+          <div class="flex-grow-1">
+            <h3 class="fw-bold mb-1">${s.user.full_name}</h3>
+            <div class="opacity-75 mb-1 small">${s.faculty || ''} ${s.direction ? '· ' + s.direction : ''}</div>
+            <div class="opacity-75 mb-3 small"><i class="bi bi-person me-1"></i>${s.user.username}</div>
+            <div class="d-flex gap-3 flex-wrap">
+              <div class="bg-white bg-opacity-10 rounded-3 px-3 py-2 text-center">
+                <div class="fw-bold fs-4">${grades.length}</div><div class="small opacity-75">Baholar</div>
+              </div>
+              <div class="bg-white bg-opacity-10 rounded-3 px-3 py-2 text-center">
+                <div class="fw-bold fs-4">${avg}</div><div class="small opacity-75">O'rtacha</div>
+              </div>
+              <div class="bg-white bg-opacity-10 rounded-3 px-3 py-2 text-center">
+                <div class="fw-bold fs-4">${s.group_name || '—'}</div><div class="small opacity-75">Guruh</div>
+              </div>
+              <div class="bg-white bg-opacity-10 rounded-3 px-3 py-2 text-center">
+                <div class="fw-bold fs-4">${s.course ? s.course + '-kurs' : '—'}</div><div class="small opacity-75">Kurs</div>
+              </div>
+            </div>
+          </div>
+          <div class="d-flex gap-2 flex-wrap">
+            ${canEdit ? `<button class="btn btn-light btn-sm rounded-pill" onclick='openStudentEditModal(${s.id}, ${JSON.stringify(s)})'>
+              <i class="bi bi-pencil me-1"></i>Tahrirlash</button>` : ''}
+            ${canGrade ? `<button class="btn btn-warning btn-sm rounded-pill" onclick="openGradeModal(${s.id})">
+              <i class="bi bi-plus-lg me-1"></i>Baho qo'yish</button>` : ''}
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="card" style="border-radius:16px;border:none;box-shadow:0 4px 16px rgba(0,0,0,0.06)">
+            <div class="card-body p-4">
+              <h6 class="fw-bold mb-3"><i class="bi bi-info-circle me-2 text-primary"></i>Shaxsiy ma'lumotlar</h6>
+              ${infoRow('Tug\'ilgan sana', s.birth_date)}
+              ${infoRow('Fakultet', s.faculty)}
+              ${infoRow('Yo\'nalish', s.direction)}
+              ${infoRow('Guruh', s.group_name)}
+              ${infoRow('Kurs', s.course ? s.course + '-kurs' : null)}
+              ${infoRow('Telefon', s.phone)}
+              ${infoRow('Manzil', s.address)}
+              ${infoRow('Email', s.user.email)}
+            </div>
+          </div>
+        </div>
+        <div class="col-md-8">
+          <div class="table-card">
+            <div class="p-4 border-bottom d-flex justify-content-between align-items-center">
+              <h6 class="mb-0 fw-bold"><i class="bi bi-clipboard2-check me-2 text-primary"></i>Baholar</h6>
+              <span class="badge bg-primary rounded-pill">${grades.length} ta</span>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead><tr><th>Fan</th><th>Ball</th><th>Baho</th><th>O'qituvchi</th><th>Sana</th>${canGrade ? '<th></th>' : ''}</tr></thead>
+                <tbody>
+                  ${grades.length === 0
+                    ? `<tr><td colspan="6" class="text-center text-muted py-4">Hali baho yo'q</td></tr>`
+                    : grades.map(g => `
+                        <tr>
+                          <td>${g.subject?.name || '—'}</td>
+                          <td><strong>${g.grade}</strong></td>
+                          <td>${gradePill(g.grade)}</td>
+                          <td class="text-muted small">${g.teacher?.full_name || '—'}</td>
+                          <td class="text-muted small">${g.date ? g.date.substring(0,10) : '—'}</td>
+                          ${canGrade ? `<td><button class="btn btn-sm btn-outline-danger rounded-pill" onclick="deleteGrade(${g.id},${s.id})"><i class="bi bi-trash3"></i></button></td>` : ''}
+                        </tr>`).join('')
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  } catch(e) {
+    content.innerHTML = `<div class="alert alert-danger">${e.message}</div>`;
+  }
+}
+
+function infoRow(label, value) {
+  return `
+    <div class="d-flex justify-content-between mb-2">
+      <span class="text-muted small">${label}</span>
+      <span class="small fw-semibold">${value || '—'}</span>
+    </div><hr class="my-1" />`;
+}
+
+// ---- BAHOLAR ----
+async function openGradeModal(studentId) {
+  document.getElementById('grade-student-id').value = studentId;
+  document.getElementById('grade-value').value = '';
+  document.getElementById('grade-comment').value = '';
+  document.getElementById('grade-preview-label').innerHTML = '';
+  const subjects = await api('GET', '/subjects/');
+  document.getElementById('grade-subject-id').innerHTML = subjects.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+  new bootstrap.Modal(document.getElementById('gradeModal')).show();
+}
+
+document.addEventListener('input', function(e) {
+  if (e.target.id === 'grade-value') {
+    const val = parseInt(e.target.value);
+    const preview = document.getElementById('grade-preview-label');
+    if (!isNaN(val) && val >= 0 && val <= 100) {
+      preview.innerHTML = gradePill(val);
+    } else {
+      preview.innerHTML = '';
+    }
+  }
+});
+
+async function submitGrade() {
+  const studentId = parseInt(document.getElementById('grade-student-id').value);
+  const subjectId = parseInt(document.getElementById('grade-subject-id').value);
+  const gradeVal  = parseInt(document.getElementById('grade-value').value);
+  const comment   = document.getElementById('grade-comment').value.trim();
+  if (isNaN(gradeVal) || gradeVal < 0 || gradeVal > 100) { showToast('0 dan 100 gacha ball kiriting!', false); return; }
+  try {
+    await api('POST', '/grades/', { student_id: studentId, subject_id: subjectId, grade: gradeVal, comment });
+    bootstrap.Modal.getInstance(document.getElementById('gradeModal')).hide();
+    showToast("Baho muvaffaqiyatli qo'yildi!");
+    openStudentProfile(studentId);
+  } catch(e) { showToast(e.message, false); }
+}
+
+async function deleteGrade(gradeId, studentId) {
+  if (!confirm("Bahoni o'chirmoqchimisiz?")) return;
+  try {
+    await api('DELETE', `/grades/${gradeId}`);
+    showToast("Baho o'chirildi");
+    openStudentProfile(studentId);
+  } catch(e) { showToast(e.message, false); }
+}
+
+// ---- FANLAR ----
+async function loadSubjects() {
+  const tbody = document.getElementById('subjects-tbody');
+  try {
+    const subjects = await api('GET', '/subjects/');
+    if (!subjects.length) { tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">Fanlar yo\'q</td></tr>'; return; }
+    tbody.innerHTML = subjects.map((s, i) => `
+      <tr>
+        <td>${i+1}</td><td><strong>${s.name}</strong></td>
+        <td class="text-muted">${s.description || '—'}</td>
+        <td>${s.teacher ? s.teacher.full_name : '<span class="text-muted">—</span>'}</td>
+        ${role === 'admin' ? `<td>
+          <button class="btn btn-sm btn-outline-primary rounded-pill me-1" onclick="openSubjectModal(${s.id},'${esc(s.name)}','${esc(s.description||'')}','${s.teacher_id||''}')"><i class="bi bi-pencil"></i></button>
+          <button class="btn btn-sm btn-outline-danger rounded-pill" onclick="deleteSubject(${s.id})"><i class="bi bi-trash3"></i></button>
+        </td>` : ''}
+      </tr>`).join('');
+  } catch(e) { tbody.innerHTML = `<tr><td colspan="5" class="text-center text-danger">${e.message}</td></tr>`; }
+}
+
+function esc(str) { return (str||'').replace(/'/g, "\\'"); }
+
+async function openSubjectModal(id=null, name='', desc='', teacherId='') {
+  document.getElementById('subject-edit-id').value = id || '';
+  document.getElementById('subject-name').value = name;
+  document.getElementById('subject-desc').value  = desc;
+  document.getElementById('subject-modal-title').innerHTML = `<i class="bi bi-book me-2"></i>${id ? 'Fanni tahrirlash' : 'Yangi fan'}`;
+  const teachers = await api('GET', '/users/teachers');
+  document.getElementById('subject-teacher').innerHTML = '<option value="">— Tanlang —</option>' +
+    teachers.map(t => `<option value="${t.id}" ${t.id==teacherId?'selected':''}>${t.full_name}</option>`).join('');
+  new bootstrap.Modal(document.getElementById('subjectModal')).show();
+}
+
+async function saveSubject() {
+  const id = document.getElementById('subject-edit-id').value;
+  const name = document.getElementById('subject-name').value.trim();
+  const desc = document.getElementById('subject-desc').value.trim();
+  const teacherId = document.getElementById('subject-teacher').value;
+  if (!name) { showToast('Fan nomini kiriting!', false); return; }
+  try {
+    const body = { name, description: desc||null, teacher_id: teacherId ? parseInt(teacherId) : null };
+    if (id) await api('PUT', `/subjects/${id}`, body);
+    else await api('POST', '/subjects/', body);
+    bootstrap.Modal.getInstance(document.getElementById('subjectModal')).hide();
+    showToast('Fan saqlandi!');
+    loadSubjects();
+  } catch(e) { showToast(e.message, false); }
+}
+
+async function deleteSubject(id) {
+  if (!confirm("Fanni o'chirmoqchimisiz? Barcha baholar ham o'chadi!")) return;
+  try {
+    await api('DELETE', `/subjects/${id}`);
+    showToast("Fan o'chirildi");
+    loadSubjects();
+  } catch(e) { showToast(e.message, false); }
+}
+
+// ---- FOYDALANUVCHILAR ----
+async function loadUsers() {
+  const tbody = document.getElementById('users-tbody');
+  try {
+    const users = await api('GET', '/users/');
+    if (!users.length) { tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">Foydalanuvchilar yo\'q</td></tr>'; return; }
+    tbody.innerHTML = users.map((u, i) => `
+      <tr>
+        <td>${i+1}</td>
+        <td><strong>${u.full_name}</strong></td>
+        <td class="text-muted">${u.username}</td>
+        <td><span class="role-badge role-${u.role}">${roleLabel(u.role)}</span></td>
+        <td class="text-muted small">${u.email || '—'}</td>
+        <td>
+          <button class="btn btn-sm btn-outline-primary rounded-pill me-1" onclick="openUserModal(${u.id},'${esc(u.full_name)}','${u.username}','${u.role}','${u.email||''}')"><i class="bi bi-pencil"></i></button>
+          ${u.id !== userId ? `<button class="btn btn-sm btn-outline-danger rounded-pill" onclick="deleteUser(${u.id})"><i class="bi bi-trash3"></i></button>` : ''}
+        </td>
+      </tr>`).join('');
+  } catch(e) { tbody.innerHTML = `<tr><td colspan="6" class="text-center text-danger">${e.message}</td></tr>`; }
+}
+
+function openUserModal(id=null, fn='', un='', ur='student', em='') {
+  document.getElementById('user-edit-id').value = id || '';
+  document.getElementById('user-fullname').value = fn;
+  document.getElementById('user-username').value = un;
+  document.getElementById('user-role').value = ur;
+  document.getElementById('user-email').value = em;
+  document.getElementById('user-password').value = '';
+  document.getElementById('user-modal-title').innerHTML = `<i class="bi bi-person-plus me-2"></i>${id ? 'Foydalanuvchini tahrirlash' : 'Yangi foydalanuvchi'}`;
+  document.getElementById('user-username').disabled = !!id;
+  new bootstrap.Modal(document.getElementById('userModal')).show();
+}
+
+async function saveUser() {
+  const id = document.getElementById('user-edit-id').value;
+  const fullname = document.getElementById('user-fullname').value.trim();
+  const username = document.getElementById('user-username').value.trim();
+  const password = document.getElementById('user-password').value;
+  const userRole = document.getElementById('user-role').value;
+  const email    = document.getElementById('user-email').value.trim();
+  if (!fullname || (!id && !username) || (!id && !password)) { showToast("Majburiy maydonlarni to'ldiring!", false); return; }
+  try {
+    const body = { full_name: fullname, username, password: password || 'placeholder', role: userRole, email: email||null };
+    if (id) await api('PUT', `/users/${id}`, body);
+    else await api('POST', '/users/', body);
+    bootstrap.Modal.getInstance(document.getElementById('userModal')).hide();
+    showToast('Foydalanuvchi saqlandi!');
+    loadUsers();
+  } catch(e) { showToast(e.message, false); }
+}
+
+async function deleteUser(id) {
+  if (!confirm("Foydalanuvchini o'chirmoqchimisiz?")) return;
+  try {
+    await api('DELETE', `/users/${id}`);
+    showToast("Foydalanuvchi o'chirildi");
+    loadUsers();
+  } catch(e) { showToast(e.message, false); }
+}
+
+// ---- TALABA TAHRIRLASH ----
+function openStudentEditModal(id, s) {
+  document.getElementById('edit-student-id').value = id;
+  document.getElementById('edit-birthdate').value  = s.birth_date || '';
+  document.getElementById('edit-address').value    = s.address || '';
+  document.getElementById('edit-phone').value      = s.phone || '';
+  document.getElementById('edit-group').value      = s.group_name || '';
+  document.getElementById('edit-faculty').value    = s.faculty || '';
+  document.getElementById('edit-direction').value  = s.direction || '';
+  document.getElementById('edit-course').value     = s.course || '';
+  const preview = document.getElementById('edit-photo-preview');
+  const placeholder = document.getElementById('edit-photo-placeholder');
+  if (s.photo) {
+    preview.src = `${API}/uploads/photos/${s.photo}`;
+    preview.classList.remove('d-none');
+    placeholder.classList.add('d-none');
+  } else {
+    preview.classList.add('d-none');
+    placeholder.classList.remove('d-none');
+  }
+  document.getElementById('edit-photo-input').value = '';
+  new bootstrap.Modal(document.getElementById('studentEditModal')).show();
+}
+
+function previewPhoto(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const preview = document.getElementById('edit-photo-preview');
+    preview.src = e.target.result;
+    preview.classList.remove('d-none');
+    document.getElementById('edit-photo-placeholder').classList.add('d-none');
+  };
+  reader.readAsDataURL(file);
+}
+
+async function saveStudentEdit() {
+  const id = document.getElementById('edit-student-id').value;
+  const fd = new FormData();
+  fd.append('birth_date', document.getElementById('edit-birthdate').value);
+  fd.append('address',    document.getElementById('edit-address').value);
+  fd.append('phone',      document.getElementById('edit-phone').value);
+  fd.append('group_name', document.getElementById('edit-group').value);
+  fd.append('faculty',    document.getElementById('edit-faculty').value);
+  fd.append('direction',  document.getElementById('edit-direction').value);
+  const course = document.getElementById('edit-course').value;
+  if (course) fd.append('course', course);
+  const photoFile = document.getElementById('edit-photo-input').files[0];
+  if (photoFile) fd.append('photo', photoFile);
+
+  try {
+    const res = await fetch(`${API}/students/${id}`, {
+      method: 'PUT', headers: { 'Authorization': `Bearer ${token}` }, body: fd
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail);
+    bootstrap.Modal.getInstance(document.getElementById('studentEditModal')).hide();
+    showToast("Ma'lumotlar yangilandi!");
+    openStudentProfile(parseInt(id));
+  } catch(e) { showToast(e.message, false); }
+}
+
+loadDashboard();
+</script>
+</body>
+</html>

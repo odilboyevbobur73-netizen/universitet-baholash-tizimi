@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.pyo
+*.db
+*.sqlite3
+uploads/photos/*
+!uploads/photos/.gitkeep
+.env
+venv/
+.venv/
